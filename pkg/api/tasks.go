@@ -8,7 +8,7 @@ import (
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		http.NotFound(w, r)
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -17,7 +17,7 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 
 	tasks, err := db.TasksFilter(limit, search)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
 
@@ -36,5 +36,5 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 		result = make([]map[string]string, 0)
 	}
 
-	writeJSON(w, map[string]any{"tasks": result})
+	writeJSON(w, http.StatusOK, map[string]any{"tasks": result})
 }

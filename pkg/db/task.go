@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+const (
+	TaskLimit = 50
+	DateFmt   = "20060102"
+)
+
 type Task struct {
 	ID      int64  `json:"id" db:"id"`
 	Date    string `json:"date" db:"date"`
@@ -24,7 +29,7 @@ func AddTask(task *Task) (int64, error) {
 }
 func Tasks(limit int) ([]*Task, error) {
 	if limit <= 0 {
-		limit = 50
+		limit = TaskLimit
 	}
 	rows, err := DB.Query(`SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date ASC, id ASC LIMIT ?`, limit)
 	if err != nil {
@@ -40,21 +45,24 @@ func Tasks(limit int) ([]*Task, error) {
 		}
 		items = append(items, t)
 	}
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
 	if items == nil {
 		items = make([]*Task, 0)
 	}
-	return items, rows.Err()
+	return items, nil
 }
 func TasksFilter(limit int, search string) ([]*Task, error) {
 	if limit <= 0 {
-		limit = 50
+		limit = TaskLimit
 	}
 	if search == "" {
 		return Tasks(limit)
 	}
 
 	if dt, err := time.Parse("02.01.2006", search); err == nil {
-		ds := dt.Format("20060102")
+		ds := dt.Format(DateFmt)
 		r, e := DB.Query(`SELECT id, date, title, comment, repeat FROM scheduler WHERE date = ? ORDER BY date ASC, id ASC LIMIT ?`, ds, limit)
 		if e != nil {
 			return nil, e
@@ -81,10 +89,13 @@ func scanTasks(rows *sql.Rows) ([]*Task, error) {
 		}
 		items = append(items, t)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 	if items == nil {
 		items = make([]*Task, 0)
 	}
-	return items, rows.Err()
+	return items, nil
 }
 
 func GetTask(id string) (*Task, error) {

@@ -16,6 +16,7 @@ func main() {
 	if err := db.Init(dbFile); err != nil {
 		panic(err)
 	}
+	defer db.Close()
 
 	port := os.Getenv("TODO_PORT")
 	if port == "" {

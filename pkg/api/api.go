@@ -10,7 +10,7 @@ func Init() {
 		if r.Method == http.MethodPost {
 			doneTaskHandler(w, r)
 		} else {
-			http.NotFound(w, r)
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		}
 	})
 }
